@@ -89,6 +89,60 @@ if(ENABLE_CELX)
   set(SCRIPT_LIBS ${SCRIPT_LIBS} $<TARGET_OBJECTS:celluascript>)
 endif()
 
+# Minimal non-UI sources for static embedding use-cases.
+set(CELESTIA_ENGINE_SOURCES
+  catalogloader.h
+  celestiastate.cpp
+  celestiastate.h
+  configfile.cpp
+  configfile.h
+  destination.cpp
+  destination.h
+  eclipsefinder.cpp
+  eclipsefinder.h
+  favorites.cpp
+  favorites.h
+  helper.cpp
+  helper.h
+  loaddso.cpp
+  loaddso.h
+  loadsso.cpp
+  loadsso.h
+  loadstars.cpp
+  loadstars.h
+  timeinfo.h
+  url.cpp
+  url.h
+  windowmetrics.cpp
+  windowmetrics.h
+)
+
+add_library(celestia_engine STATIC
+  ${CELESTIA_ENGINE_SOURCES}
+  ${SCRIPT_LIBS}
+  ${CELESTIA_CORE_LIBS}
+)
+
+if(ENABLE_SPICE)
+  target_link_libraries(celestia_engine CSPICE::CSPICE)
+endif()
+
+if(APPLE)
+  target_link_libraries(celestia_engine "-framework Foundation")
+endif()
+
+if(ENABLE_FFMPEG)
+  target_link_libraries(celestia_engine ${FFMPEG_LIBRARIES})
+endif()
+
+if(HAVE_MESHOPTIMIZER)
+  target_link_libraries(celestia_engine meshoptimizer::meshoptimizer)
+endif()
+
+if(ENABLE_LTO)
+  set_target_properties(celestia_engine PROPERTIES INTERPROCEDURAL_OPTIMIZATION ON)
+endif()
+
 string(REPLACE "." ";" PROJECT_VERSION_LIST ${PROJECT_VERSION})
 list(GET PROJECT_VERSION_LIST 0 PROJECT_VERSION_MAJOR)
 list(GET PROJECT_VERSION_LIST 1 PROJECT_VERSION_MINOR)
@@ -143,7 +197,9 @@ else()
   )
 endif()
 
-add_subdirectory(qt5)
-add_subdirectory(qt6)
-add_subdirectory(sdl)
-add_subdirectory(win32)
+if(BUILD_FRONTENDS)
+  add_subdirectory(qt5)
+  add_subdirectory(qt6)
+  add_subdirectory(sdl)
+  add_subdirectory(win32)
+endif()

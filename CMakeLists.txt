@@ -58,6 +58,7 @@ option(ENABLE_QT5         "Build Qt frontend? (Default: off)" OFF)
 option(ENABLE_QT6         "Build Qt6 frontend (Default: off)" OFF)
 option(ENABLE_SDL         "Build SDL frontend? (Default: off)" OFF)
 option(ENABLE_WIN         "Build Windows native frontend? (Default: off)" OFF)
+option(BUILD_FRONTENDS   "Build Celestia frontend targets (Default: on)" ON)
 option(ENABLE_FFMPEG      "Support video capture using FFMPEG (Default: off)" OFF)
 option(ENABLE_LIBAVIF     "Support avif textures (Default: off)" OFF)
 option(ENABLE_MINIAUDIO   "Support audio playback using miniaudio (Default: off)" OFF)
@@ -213,7 +214,7 @@ endif()
 
 if(ENABLE_MINIAUDIO)
   add_library(miniaudio INTERFACE)
-  target_include_directories(miniaudio INTERFACE "${CMAKE_SOURCE_DIR}/thirdparty/miniaudio")
+  target_include_directories(miniaudio INTERFACE "${PROJECT_SOURCE_DIR}/thirdparty/miniaudio")
 
   if(UNIX AND (NOT APPLE))
     set(THREADS_PREFER_PTHREAD_FLAG ON)
@@ -266,7 +267,7 @@ link_libraries(Eigen3::Eigen)
 find_package(fmt 8.1.0 CONFIG QUIET)
 if(NOT fmt_FOUND)
   message(STATUS "Using fmt submodule")
-  add_subdirectory("${CMAKE_SOURCE_DIR}/thirdparty/fmt")
+  add_subdirectory("${PROJECT_SOURCE_DIR}/thirdparty/fmt")
 endif()
 link_libraries(fmt::fmt)
 
@@ -352,7 +353,7 @@ if(NOT GIT_COMMIT)
   if(GIT_FOUND)
     execute_process(
       COMMAND git log --pretty=format:%h -1
-      WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+      WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
       OUTPUT_VARIABLE GIT_COMMIT
     )
     if("${GIT_COMMIT}" STREQUAL "")
@@ -434,7 +435,7 @@ if(ENABLE_LTO)
   endif()
 endif()
 
-include_directories("${CMAKE_SOURCE_DIR}/src" ${CMAKE_BINARY_DIR})
+include_directories("${PROJECT_SOURCE_DIR}/src" ${PROJECT_BINARY_DIR})
 
 # configure a header file to pass some of the CMake settings
 # to the source code
@@ -442,18 +443,18 @@ include(CheckSymbolExists)
 check_symbol_exists(wordexp wordexp.h HAVE_WORDEXP)
 check_include_files(byteswap.h HAVE_BYTESWAP_H)
 
-try_compile(HAVE_CONSTEXPR_CMATH ${CMAKE_BINARY_DIR} "${CMAKE_SOURCE_DIR}/checks/constexprcmath.cpp")
+try_compile(HAVE_CONSTEXPR_CMATH ${PROJECT_BINARY_DIR} "${PROJECT_SOURCE_DIR}/checks/constexprcmath.cpp")
 if(HAVE_CONSTEXPR_CMATH)
   message(STATUS "Found constexpr functions in <cmath>")
 else()
   message(STATUS "No constexpr functions in <cmath>")
 endif()
 
-try_compile(HAVE_SINCOS ${CMAKE_BINARY_DIR} "${CMAKE_SOURCE_DIR}/checks/sincos.cpp")
+try_compile(HAVE_SINCOS ${PROJECT_BINARY_DIR} "${PROJECT_SOURCE_DIR}/checks/sincos.cpp")
 if(HAVE_SINCOS)
   message(STATUS "Found sincos in <cmath>")
 else()
-  try_compile(HAVE_APPLE_SINCOS ${CMAKE_BINARY_DIR} "${CMAKE_SOURCE_DIR}/checks/applesincos.cpp")
+  try_compile(HAVE_APPLE_SINCOS ${PROJECT_BINARY_DIR} "${PROJECT_SOURCE_DIR}/checks/applesincos.cpp")
   if(HAVE_APPLE_SINCOS)
     message(STATUS "Found __sincos in <cmath>")
   else()
@@ -462,7 +463,7 @@ else()
 endif()
 # The libc++ headers in the latest stable NDK (r25) does not expose empty array methods as constexpr
 # https://github.com/android/ndk/issues/1530
-try_compile(HAVE_CONSTEXPR_EMPTY_ARRAY ${CMAKE_BINARY_DIR} "${CMAKE_SOURCE_DIR}/checks/constexpremptyarray.cpp")
+try_compile(HAVE_CONSTEXPR_EMPTY_ARRAY ${PROJECT_BINARY_DIR} "${PROJECT_SOURCE_DIR}/checks/constexpremptyarray.cpp")
 if(HAVE_CONSTEXPR_EMPTY_ARRAY)
   message(STATUS "Found constexpr empty array")
 else()
@@ -473,7 +474,7 @@ find_package(Filesystem REQUIRED COMPONENTS Final)
 link_libraries(std::filesystem)
 
 message(STATUS "Checking for float charconv support")
-try_compile(HAVE_CHARCONV ${CMAKE_BINARY_DIR} "${CMAKE_SOURCE_DIR}/checks/cxxccfloat.cpp")
+try_compile(HAVE_CHARCONV ${PROJECT_BINARY_DIR} "${PROJECT_SOURCE_DIR}/checks/cxxccfloat.cpp")
 if(HAVE_CHARCONV)
   message(STATUS "Checking for float charconv support - success")
 else()
@@ -489,7 +490,7 @@ set(BASE_DATA_SOURCES
   demo.cel
   guide.cel
   start.cel
-  ${CMAKE_BINARY_DIR}/celestia.cfg
+  ${PROJECT_BINARY_DIR}/celestia.cfg
   controls.txt
   COPYING
 )
